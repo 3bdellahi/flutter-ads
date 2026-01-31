@@ -18,7 +18,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 const profileStorage = multer.diskStorage({
-  destination: "uploads/profiles", // مجلد منفصل لصور البروفايل
+  destination: "uploads/profiles", 
   filename: (req, file, cb) => {
     cb(null, "avatar-" + Date.now() + path.extname(file.originalname));
   },
@@ -265,9 +265,6 @@ const adSchema = new mongoose.Schema({
 const Ad = mongoose.model("Ad", adSchema);
 
 
-
-
-
 // User Ads API
 
 app.post("/api/ads", upload.single("image"), async (req, res) => {
@@ -306,6 +303,20 @@ app.put("/api/admin/reject-ad/:id", async (req, res) => {
   await Ad.findByIdAndUpdate(req.params.id, { status: "rejected" });
   res.json({ success: true });
 });
+
+
+
+app.get("/api/ads/my-ads/:userId", async (req, res) => {
+  const { userId } = req.params;
+  console.log("جاري البحث عن إعلانات المستخدم ID:", userId);
+  try {
+    const ads = await Ad.find({ user: userId }); 
+    res.json({ success: true, ads });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 
 
 // ======== START SERVER =========

@@ -6,6 +6,8 @@ class StorageHelper {
     required String userId,
     required String role,
     required String status,
+    required String name,
+    required String phone,
     String? avatar,
   }) async {
     final prefs = await SharedPreferences.getInstance();
@@ -13,6 +15,8 @@ class StorageHelper {
     await prefs.setString("userId", userId);
     await prefs.setString("role", role);
     await prefs.setString("status", status);
+    await prefs.setString("name", name);
+    await prefs.setString("phone", phone);
     if (avatar != null) {
       await prefs.setString("avatar", avatar);
     }
@@ -20,7 +24,7 @@ class StorageHelper {
 // profile 
 static Future<String?> getAvatar() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString("userAvatar");
+    return prefs.getString("avatar");
   }
 static Future<String?> getName() async {
   final prefs = await SharedPreferences.getInstance();

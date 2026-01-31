@@ -15,7 +15,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final phoneController = TextEditingController();
   final passwordController = TextEditingController();
 
-  // ألوان نفس login
+  
   final Color backgroundColor = const Color(0xFF121214);
   final Color inputBgColor = const Color(0xFF1C1C1E);
   final Color primaryColor = const Color(0xFF3B7C75);
@@ -39,7 +39,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Colors.green,
-          content: Text("تم إنشاء الحساب، في انتظار موافقة الإدارة"),
+          content: Text("Inscription réussie ! Veuillez vous connecter."),
         ),
       );
 
@@ -162,7 +162,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  // نفس widget الحقول
+  
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,

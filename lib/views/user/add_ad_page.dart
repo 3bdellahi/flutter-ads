@@ -34,7 +34,7 @@ class _AddAdPageState extends State<AddAdPage> {
     final prefs = await SharedPreferences.getInstance();
     userId = prefs.getString("userId");
   }
-
+ 
   Future<void> pickImage() async {
     final picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);

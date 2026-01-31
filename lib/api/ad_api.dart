@@ -72,4 +72,20 @@ class AdApi {
       Uri.parse("${ApiUrls.baseUrl}/api/admin/reject-ad/$id"),
     );
   }
+
+  /// 🔹 جلب إعلانات المستخدم
+ static Future<List<dynamic>> getMyAds(String userId) async {
+  final res = await http.get(
+    // لاحظ أضفنا /ads في المنتصف
+    Uri.parse("${ApiUrls.baseUrl}/api/ads/my-ads/$userId"), 
+  );
+
+  if (res.statusCode == 200) {
+    final data = jsonDecode(res.body);
+    return data["ads"];
+  } else {
+    // debugPrint("Server Error: ${res.body}");
+    return [];
+  }
+}
 }

@@ -14,7 +14,6 @@ class _LoginPageState extends State<LoginPage> {
   final phoneController = TextEditingController();
   final passwordController = TextEditingController();
 
-  // ألوان التصميم الاحترافي
   final Color backgroundColor = const Color(0xFF121214);
   final Color inputBgColor = const Color(0xFF1C1C1E);
   final Color primaryColor = const Color(0xFF3B7C75); 
@@ -42,12 +41,12 @@ class _LoginPageState extends State<LoginPage> {
         if (role == "admin") {
           Navigator.pushReplacementNamed(context, "/admin");
         } else {
-          // فحص حالة الحساب قبل الدخول (المنطق الخاص بمشروعك)
+       
           if (status != "approved") {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 backgroundColor: Colors.orange,
-                content: Text("حسابك في انتظار موافقة الإدارة"),
+                content: Text("Votre compte est en attente d'approbation de l'administration"),
               ),
             );
           } else {
@@ -93,24 +92,24 @@ class _LoginPageState extends State<LoginPage> {
                 // حقل الهاتف بتصميم عصري
                 _buildTextField(
                   controller: phoneController,
-                  hint: "رقم الهاتف",
+                  hint: "Numéro de téléphone",
                   icon: Icons.phone_android,
                   keyboardType: TextInputType.phone,
                 ),
 
                 const SizedBox(height: 15),
 
-                // حقل كلمة المرور بتصميم عصري
+                
                 _buildTextField(
                   controller: passwordController,
-                  hint: "كلمة المرور",
+                  hint: "Mot de passe",
                   icon: Icons.lock_outline,
                   isPassword: true,
                 ),
 
                 const SizedBox(height: 30),
 
-                // زر تسجيل الدخول
+                
                 SizedBox(
                   width: double.infinity,
                   height: 55,
@@ -122,22 +121,21 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: isLoading ? null : login,
                     child: isLoading 
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text("تسجيل الدخول", style: TextStyle(color: Colors.white, fontSize: 18)),
+                      : const Text("Connexion", style: TextStyle(color: Colors.white, fontSize: 18)),
                   ),
                 ),
 
                 const SizedBox(height: 20),
 
-                // الانتقال لإنشاء حساب
                 TextButton(
                   onPressed: () => Navigator.pushReplacementNamed(context, "/register"),
                   child: RichText(
                     text: TextSpan(
-                      text: "ليس لديك حساب؟ ",
+                      text: "Vous n'avez pas de compte ? ",
                       style: const TextStyle(color: Colors.white60),
                       children: [
                         TextSpan(
-                          text: "سجل الآن",
+                          text: "S'inscrire",
                           style: TextStyle(color: accentColor, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -152,7 +150,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // ودجت الحقول المخصصة لتشبه الصورة التي أرسلتها
+  
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,
@@ -171,7 +169,7 @@ class _LoginPageState extends State<LoginPage> {
         obscureText: isPassword,
         keyboardType: keyboardType,
         style: const TextStyle(color: Colors.white),
-        validator: (v) => v == null || v.isEmpty ? "هذا الحقل مطلوب" : null,
+        validator: (v) => v == null || v.isEmpty ? "Ce champ est obligatoire" : null,
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.white30),

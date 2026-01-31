@@ -6,7 +6,6 @@ class AdDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 👈 استلام الإعلان من الصفحة السابقة
     final Map<String, dynamic> ad =
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
 
@@ -24,7 +23,7 @@ class AdDetailsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            // 🖼️ صورة الإعلان
+            
             imageUrl.isNotEmpty
                 ? Image.network(
                     imageUrl,
@@ -44,7 +43,7 @@ class AdDetailsPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
 
-                  // العنوان
+                 
                   Text(
                     ad["title"] ?? "",
                     style: const TextStyle(
@@ -55,7 +54,7 @@ class AdDetailsPage extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  // السعر
+                  
                   Text(
                     "${ad["price"]} MRU",
                     style: const TextStyle(
@@ -67,7 +66,7 @@ class AdDetailsPage extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  // التصنيف
+                 
                   Text(
                     ad["category"] ?? "",
                     style: const TextStyle(color: Colors.grey),
@@ -75,7 +74,7 @@ class AdDetailsPage extends StatelessWidget {
 
                   const Divider(height: 32),
 
-                  // الوصف
+                 
                   const Text(
                     "Description",
                     style: TextStyle(
@@ -88,7 +87,7 @@ class AdDetailsPage extends StatelessWidget {
 
                   const Divider(height: 32),
 
-                  // 📞 رقم الهاتف
+                  
                   const Text(
                     "Contact",
                     style: TextStyle(

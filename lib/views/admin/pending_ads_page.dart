@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../api/ad_api.dart';
-import '../../models/ad_model.dart';
+import 'package:provider/provider.dart';
+import '../../providers/ads_provider.dart';
 
 class PendingAdsPage extends StatefulWidget {
   const PendingAdsPage({Key? key}) : super(key: key);
@@ -10,62 +10,76 @@ class PendingAdsPage extends StatefulWidget {
 }
 
 class _PendingAdsPageState extends State<PendingAdsPage> {
-  late Future<List<Ad>> ads;
-
   @override
   void initState() {
     super.initState();
-    ads = load();
-  }
-
-  Future<List<Ad>> load() async {
-    final data = await AdApi.getPendingAds();
-    return data.map<Ad>((e) => Ad.fromJson(e)).toList();
-  }
-
-  Future<void> approve(String id) async {
-    await AdApi.approveAd(id);
-    setState(() => ads = load());
-  }
-
-  Future<void> reject(String id) async {
-    await AdApi.rejectAd(id);
-    setState(() => ads = load());
+    // جلب الإعلانات المعلقة عند فتح الصفحة
+    Future.microtask(() =>
+        context.read<AdsProvider>().fetchPendingAds());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Annonces en attente")),
-      body: FutureBuilder<List<Ad>>(
-        future: ads,
-        builder: (context, snap) {
-          if (!snap.hasData) {
+      appBar: AppBar(
+        title: const Text("طلبات الإعلانات المعلقة"),
+        backgroundColor: Colors.orange,
+      ),
+      body: Consumer<AdsProvider>(
+        builder: (context, provider, child) {
+          // 1. حالة التحميل
+          if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          return ListView(
-            children: snap.data!.map((ad) {
+          // 2. حالة القائمة فارغة
+          if (provider.pendingAds.isEmpty) {
+            return const Center(
+              child: Text("لا توجد طلبات إعلانات حالياً"),
+            );
+          }
+
+         
+          return ListView.builder(
+            itemCount: provider.pendingAds.length,
+            itemBuilder: (context, index) {
+              final ad = provider.pendingAds[index];
               return Card(
+                elevation: 3,
+                margin: const EdgeInsets.all(10),
                 child: ListTile(
-                  title: Text(ad.title),
-                  subtitle: Text(ad.phone),
+                  leading: const Icon(Icons.ad_units, color: Colors.blue),
+                  title: Text(ad.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text("هاتف المعلن: ${ad.phone}"),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                    
                       IconButton(
-                        icon: const Icon(Icons.check, color: Colors.green),
-                        onPressed: () => approve(ad.id),
+                        icon: const Icon(Icons.check_circle, color: Colors.green, size: 30),
+                        onPressed: () async {
+                          await provider.approveAd(ad.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("تم قبول الإعلان بنجاح")),
+                          );
+                        },
                       ),
+                      // زر الرفض
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.red),
-                        onPressed: () => reject(ad.id),
+                        icon: const Icon(Icons.cancel, color: Colors.red, size: 30),
+                        onPressed: () async {
+                          await provider.rejectAd(ad.id);
+                          if (!context.mounted) return; 
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("تم رفض الإعلان")),
+                          );
+                        },
                       ),
                     ],
                   ),
                 ),
               );
-            }).toList(),
+            },
           );
         },
       ),

@@ -56,6 +56,8 @@ class AuthController extends ChangeNotifier {
           userId: res["user"]["_id"],
           role: res["user"]["role"],
           status: res["user"]["status"],
+          name: res["user"]["name"],
+          phone: res["user"]["phone"],
           avatar: res["user"]["avatar"],
         );
         return "success";

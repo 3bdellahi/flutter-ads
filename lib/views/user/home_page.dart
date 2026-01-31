@@ -1,8 +1,14 @@
+import 'package:ads_app/views/user/my_ads_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart'; //
 import '../../api/ad_api.dart'; 
 import '../../core/constants/api_urls.dart'; 
 import 'profile/profile_page.dart';
+import 'package:provider/provider.dart';
+import '../../providers/ads_provider.dart';
+import '../../providers/ad_provider.dart';
+
+
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -22,11 +28,15 @@ class _HomePageState extends State<HomePage> {
   final Color backgroundColor = const Color(0xFFF8F9FA);
 
   @override
-  void initState() {
-    super.initState();
-    // 2. تحميل البيانات عند فتح الصفحة
-    loadUserData();
-  }
+ @override
+void initState() {
+  super.initState();
+  loadUserData();
+  // طلب جلب الإعلانات عند فتح الصفحة
+  Future.microtask(() => 
+    context.read<AdsProvider>().fetchAds()
+  );
+}
 
   // 3. دالة جلب البيانات من الذاكرة المحلية SharedPreferences
   Future<void> loadUserData() async {
@@ -75,8 +85,10 @@ class _HomePageState extends State<HomePage> {
         index: _selectedIndex,
         children: [
           _buildHomeContent(), 
-          const Center(child: Text("صفحة البحث")),   
+          const Center(child: Text("صفحة البحث")),
+          const MyAdsPage(),  
           const ProfilePage(),
+          
         ],
       ),
 
@@ -103,7 +115,10 @@ class _HomePageState extends State<HomePage> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+          BottomNavigationBarItem(icon: Icon(Icons.campaign), label: 'My Ads'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+          
+
         ],
       ),
     );
@@ -140,36 +155,36 @@ class _HomePageState extends State<HomePage> {
           ),
 
           // جلب الإعلانات
-          FutureBuilder<List<dynamic>>(
-            future: AdApi.getApprovedAds(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return const Center(child: Text("Erreur de connexion"));
-              }
+         // بدلاً من FutureBuilder
+Consumer<AdsProvider>(
+  builder: (context, adsProvider, child) {
+    if (adsProvider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-              final ads = snapshot.data ?? [];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.8,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                  ),
-                  itemCount: ads.length,
-                  itemBuilder: (context, index) {
-                    return _buildProductCard(context, ads[index]);
-                  },
-                ),
-              );
-            },
-          ),
+    if (adsProvider.ads.isEmpty) {
+      return const Center(child: Text("لا توجد إعلانات حالياً"));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.8,
+          crossAxisSpacing: 15,
+          mainAxisSpacing: 15,
+        ),
+        itemCount: adsProvider.ads.length,
+        itemBuilder: (context, index) {
+          return _buildProductCard(context, adsProvider.ads[index]);
+        },
+      ),
+    );
+  },
+),
           const SizedBox(height: 80), 
         ],
       ),

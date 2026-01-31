@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../api/admin_api.dart';
+import 'package:provider/provider.dart';
+import '../../providers/admin_provider.dart';
 
 class PendingUsersPage extends StatefulWidget {
   const PendingUsersPage({Key? key}) : super(key: key);
@@ -9,74 +10,78 @@ class PendingUsersPage extends StatefulWidget {
 }
 
 class _PendingUsersPageState extends State<PendingUsersPage> {
-
-  late Future<List<dynamic>> pendingUsersFuture;
-
   @override
   void initState() {
     super.initState();
-    pendingUsersFuture = AdminApi.getPendingUsers();
+    // جلب البيانات عند بدء الصفحة
+    Future.microtask(() =>
+        context.read<AdminProvider>().fetchPendingUsers());
   }
-
-  void refreshUsers() {
-    setState(() {
-      pendingUsersFuture = AdminApi.getPendingUsers();
-    });
-  } 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Pending Users"),
+        title: const Text("Utilisateurs en attente"),
+        backgroundColor: const Color(0xFF3B7C75), // نفس لون الهوية في تطبيقك
+        elevation: 0,
       ),
-      body: FutureBuilder<List<dynamic>>(
-        future: pendingUsersFuture,
-        builder: (context, snapshot) {
-
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: Consumer<AdminProvider>(
+        builder: (context, adminProvider, child) {
+          if (adminProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (snapshot.hasError) {
-            return Center(child: Text("Error: ${snapshot.error}"));
-          }
-
-          final users = snapshot.data ?? [];
-
-          if (users.isEmpty) {
-            return const Center(child: Text("No pending users"));
+          if (adminProvider.pendingUsers.isEmpty) {
+            return const Center(
+              child: Text("Aucun utilisateur en attente d'approbation"),
+            );
           }
 
           return ListView.builder(
-            itemCount: users.length,
+            itemCount: adminProvider.pendingUsers.length,
             itemBuilder: (context, index) {
-              final user = users[index];
-
+              final user = adminProvider.pendingUsers[index];
               return Card(
-                margin: const EdgeInsets.all(8),
+                elevation: 3,
+                margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 child: ListTile(
-                  title: Text(user["name"]),
-                  subtitle: Text(user["phone"]),
+                  contentPadding: const EdgeInsets.all(10),
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFF3B7C75),
+                    child: Icon(Icons.person, color: Colors.white),
+                  ),
+                  title: Text(
+                    user["name"] ?? "Utilisateur sans nom",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(user["phone"] ?? ""),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-
-                      // ✅ APPROVE
+                      
                       IconButton(
-                        icon: const Icon(Icons.check, color: Colors.green),
-                        onPressed: () async {
-                          await AdminApi.approveUser(user["_id"]);
-                          refreshUsers();
+                        icon: const Icon(Icons.check_circle, color: Colors.green, size: 30),
+                     onPressed: () async {
+                       final messenger = ScaffoldMessenger.of(context);
+
+                        await adminProvider.approveUser(user["_id"]);
+                      if (!mounted) return;
+
+                         messenger.showSnackBar(
+                         const SnackBar(content: Text("تم قبول الطلب بنجاح")),
+                  );
                         },
                       ),
-
-                      // ❌ REJECT
+                      
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.red),
+                        icon: const Icon(Icons.cancel, color: Colors.red, size: 30),
                         onPressed: () async {
-                          await AdminApi.rejectUser(user["_id"]);
-                          refreshUsers();
+                          await adminProvider.rejectUser(user["_id"]);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("تم رفض الطلب بنجاح")),
+                          );
                         },
                       ),
                     ],
